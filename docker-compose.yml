@@ -1,0 +1,30 @@
+services:
+  redis:
+    image: redis/redis-stack-server:latest
+    container_name: agent-redis
+    restart: unless-stopped
+    expose:
+      - "6379"
+    networks:
+      - production_rag_network
+
+  agent-api:
+    build: .
+    image: agent-api:latest
+    container_name: agent-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - APP_ENV=production
+      - LOG_LEVEL=info
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - redis
+    networks:
+      - production_rag_network
+
+networks:
+  production_rag_network:
